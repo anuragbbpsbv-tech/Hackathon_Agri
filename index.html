@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="hi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SMART kisaan - किसान साथी</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&display=swap");
+
+      body {
+        font-family: "Noto Sans Devangari", sans-serif;
+        background-color: #f0fdf4; /* Tailwind's green-50 */
+        color: #166534; /* Tailwind's green-800 */
+      }
+      .tab-button {
+        padding: 0.75rem 1.5rem;
+        border-radius: 9999px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .tab-button.active {
+        background-color: #d1fae5; /* Tailwind's green-100 */
+        color: #065f46; /* Tailwind's green-800 */
+      }
+      .content-section:not(.active) {
+        display: none;
+      }
+      .modal-overlay {
+        background-color: rgba(0, 0, 0, 0.7);
+      }
+      .scheme-card,
+      .mandi-card {
+        border: 2px solid #bbf7d0; /* Tailwind's green-200 */
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+      .scheme-card:hover,
+      .mandi-card:hover {
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+      }
+      .toast {
+        bottom: 1rem;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 50;
+      }
+      .hidden {
+        display: none;
+      }
+      .news-container {
+        border-top: 2px solid #bbf7d0;
+        padding-top: 1.5rem;
+        margin-top: 1.5rem;
+      }
+    </style>
+  </head>
+  <body class="flex flex-col min-h-screen">
+    <!-- Header -->
+    <header class="bg-green-700 text-white p-4 shadow-lg sticky top-0 z-10">
+      <div class="container mx-auto flex justify-between items-center">
+        <h1 class="text-3xl font-bold flex items-center">
+          <span class="text-yellow-300 text-4xl mr-2"></span> SMART kisaan
+        </h1>
+        <div class="flex items-center space-x-2">
+          <label for="language-selector" class="sr-only"
+            >Language Selector</label
+          >
+          <select
+            id="language-selector"
+            class="bg-green-600 text-white rounded-full p-1 text-sm focus:ring-2 focus:ring-white"
+          >
+            <option value="hi" selected>हिन्दी</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white shadow-md p-2 sticky top-[70px] z-10">
+      <div
+        class="container mx-auto flex flex-wrap justify-center gap-2 sm:gap-4"
+      >
+        <button
+          class="tab-button active"
+          onclick="showTab('schemes-section')"
+          data-i18n="schemesNav"
+        >
+          योजनाएं
+        </button>
+        <button
+          class="tab-button"
+          onclick="showTab('mandi-section')"
+          data-i18n="mandiNav"
+        >
+          मंडी भाव
+        </button>
+        <button
+          class="tab-button"
+          onclick="showTab('advice-section')"
+          data-i18n="adviceNav"
+        >
+          सलाह
+        </button>
+        <button
+          class="tab-button"
+          onclick="showTab('weather-section')"
+          data-i18n="weatherNav"
+        >
+          मौसम
+        </button>
+        <button
+          class="tab-button"
+          onclick="showTab('about-section')"
+          data-i18n="aboutNav"
+        >
+          About
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-4 flex-grow">
+      <!-- सरकारी योजनाएं (Schemes) Section -->
+      <section
+        id="schemes-section"
+        class="content-section active p-6 bg-white rounded-2xl shadow-xl"
+      >
+        <h2
+          class="text-3xl font-bold mb-6 text-green-700"
+          data-i18n="schemesHeader"
+        >
+          सरकारी योजनाएं
+        </h2>
+        <div
+          id="schemes-list"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
+          <!-- Scheme cards will be dynamically added here by JS -->
+        </div>
+      </section>
+
+      <!-- मंडी के भाव (Mandi Rates) Section -->
+      <section
+        id="mandi-section"
+        class="content-section p-6 bg-white rounded-2xl shadow-xl"
+      >
+        <h2
+          class="text-3xl font-bold mb-6 text-green-700"
+          data-i18n="mandiHeader"
+        >
+          मंडी के भाव
+        </h2>
+        <p class="text-sm text-gray-500 mb-6" data-i18n="demoLabel">
+          डेमो डेटा। वास्तविक भावों के लिए अपनी स्थानीय मंडी से संपर्क करें।
+        </p>
+        <div
+          id="mandi-list"
+          class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6"
+        >
+          <!-- Mandi rate cards will be dynamically added here by JS -->
+        </div>
+      </section>
+
+      <!-- फसल सलाह (Crop Advisory) Section -->
+      <section
+        id="advice-section"
+        class="content-section p-6 bg-white rounded-2xl shadow-xl"
+      >
+        <h2
+          class="text-3xl font-bold mb-6 text-green-700"
+          data-i18n="adviceHeader"
+        >
+          फसल सलाह
+        </h2>
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row gap-4">
+            <select
+              id="location-select"
+              class="flex-1 p-3 border border-green-300 rounded-lg shadow-sm focus:ring-green-500 focus:border-green-500 bg-green-50 text-gray-700"
+            ></select>
+            <select
+              id="soil-select"
+              class="flex-1 p-3 border border-green-300 rounded-lg shadow-sm focus:ring-green-500 focus:border-green-500 bg-green-50 text-gray-700"
+            ></select>
+            <select
+              id="season-select"
+              class="flex-1 p-3 border border-green-300 rounded-lg shadow-sm focus:ring-green-500 focus:border-green-500 bg-green-50 text-gray-700"
+            ></select>
+          </div>
+          <div class="flex gap-4">
+            <button
+              id="get-advice-btn"
+              class="flex-1 bg-green-600 text-white font-bold p-3 rounded-lg hover:bg-green-700 transition-colors shadow-lg"
+              data-i18n="getAdviceBtn"
+            >
+              सलाह पाएं
+            </button>
+            <button
+              id="reset-btn"
+              class="w-auto bg-gray-300 text-gray-700 font-bold p-3 rounded-lg hover:bg-gray-400 transition-colors shadow-lg"
+              data-i18n="resetBtn"
+            >
+              रीसेट
+            </button>
+          </div>
+          <div
+            id="advice-result"
+            class="hidden p-6 mt-4 bg-green-50 border-l-4 border-green-500 rounded-lg shadow-inner"
+          >
+            <!-- Advice will be dynamically added here by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- मौसम (Weather) Section -->
+      <section
+        id="weather-section"
+        class="content-section p-6 bg-white rounded-2xl shadow-xl"
+      >
+        <h2
+          class="text-3xl font-bold mb-6 text-green-700"
+          data-i18n="weatherHeader"
+        >
+          मौसम का पूर्वानुमान
+        </h2>
+        <div class="space-y-4">
+          <select
+            id="weather-location-select"
+            class="w-full p-3 border border-green-300 rounded-lg shadow-sm focus:ring-green-500 focus:border-green-500 bg-green-50 text-gray-700"
+          ></select>
+          <div class="flex gap-4">
+            <button
+              id="get-weather-btn"
+              class="flex-1 bg-green-600 text-white font-bold p-3 rounded-lg hover:bg-green-700 transition-colors shadow-lg"
+              data-i18n="getWeatherBtn"
+            >
+              पूर्वानुमान पाएं
+            </button>
+            <button
+              id="reset-weather-btn"
+              class="w-auto bg-gray-300 text-gray-700 font-bold p-3 rounded-lg hover:bg-gray-400 transition-colors shadow-lg"
+              data-i18n="resetBtn"
+            >
+              रीसेट
+            </button>
+          </div>
+          <div
+            id="weather-result"
+            class="hidden p-6 mt-4 bg-green-50 border-l-4 border-green-500 rounded-lg shadow-inner"
+          >
+            <!-- Weather forecast will be dynamically added here by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- About Section -->
+      <section
+        id="about-section"
+        class="content-section p-6 bg-white rounded-2xl shadow-xl"
+      >
+        <h2
+          class="text-3xl font-bold mb-6 text-green-700"
+          data-i18n="aboutHeader"
+        >
+          About
+        </h2>
+        <div class="flex flex-col space-y-4 text-center">
+          <p class="text-green-800 text-2xl font-semibold" data-i18n="devName">
+            BBPS TEAM
+          </p>
+          <p class="text-green-600 text-xl" data-i18n="developerLabel">
+            Developer
+          </p>
+          <p class="text-gray-600" data-i18n="branchLabel">Branch: BBPS BRIJ VIHAR</p>
+          <p class="text-gray-600" data-i18n="collegeLabel">
+            College: University School of Automation and Robotics
+          </p>
+          <div class="news-container mt-8">
+            <h3
+              class="text-2xl font-bold mb-4 text-green-700"
+              data-i18n="newsHeader"
+            >
+              ताज़ा किसान समाचार
+            </h3>
+            <button
+              id="get-news-btn"
+              class="w-full bg-yellow-400 text-yellow-900 font-bold p-3 rounded-lg hover:bg-yellow-500 transition-colors shadow-lg"
+              data-i18n="getNewsBtn"
+            >
+              ✨ समाचार प्राप्त करें ✨
+            </button>
+            <div
+              id="news-result"
+              class="hidden p-6 mt-4 bg-yellow-50 border-l-4 border-yellow-500 rounded-lg shadow-inner"
+            >
+              <!-- News summary will be dynamically added here -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Scheme Modal -->
+    <div
+      id="details-modal"
+      class="modal-overlay hidden fixed inset-0 flex items-center justify-center p-4 z-50 transition-opacity duration-300 ease-in-out"
+    >
+      <div
+        class="bg-white rounded-xl shadow-2xl p-6 sm:p-8 w-full max-w-lg relative transform transition-all duration-300 scale-95 opacity-0"
+        id="modal-content"
+      >
+        <button
+          onclick="hideModal()"
+          class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors text-3xl leading-none"
+        >
+          &times;
+        </button>
+        <h3
+          id="modal-title"
+          class="text-2xl font-bold text-green-700 mb-4"
+        ></h3>
+        <p id="modal-description" class="text-gray-700 mb-6"></p>
+        <a
+          id="modal-link"
+          href="#"
+          target="_blank"
+          class="bg-green-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-green-700 transition-colors"
+          data-i18n="modalLink"
+          aria-label="इस योजना के बारे में और जानने के लिए आधिकारिक वेबसाइट पर जाएं"
+          >अधिक जानें</a
+        >
+      </div>
+    </div>
+
+    <!-- Mandi Item Modal -->
+    <div
+      id="item-modal"
+      class="modal-overlay hidden fixed inset-0 flex items-center justify-center p-4 z-50 transition-opacity duration-300 scale-95 opacity-0"
+    >
+      <div
+        class="bg-white rounded-xl shadow-2xl p-6 sm:p-8 w-full max-w-sm relative transform transition-all duration-300 scale-95 opacity-0"
+        id="mandi-modal-content"
+      >
+        <button
+          onclick="hideItemModal()"
+          class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors text-3xl leading-none"
+        >
+          &times;
+        </button>
+        <h3
+          id="item-modal-title"
+          class="text-2xl font-bold text-green-700 mb-2 text-center"
+        ></h3>
+        <p
+          id="item-modal-date"
+          class="text-gray-500 text-sm mb-4 text-center"
+        ></p>
+        <div class="flex items-center justify-center">
+          <p
+            id="item-modal-price"
+            class="text-3xl font-extrabold text-green-800"
+          ></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div
+      id="toast"
+      class="toast hidden fixed bg-red-500 text-white py-2 px-4 rounded-full shadow-lg transition-opacity duration-300 text-sm"
+    ></div>
+
+    <!-- Footer -->
+    <footer class="bg-green-800 text-white text-center p-4 mt-8">
+      <p>&copy; 2025 BBPS BRIJ VIHAR All Rights Reserved.</p>
+    </footer>
+
+    <script>
+      // जब डॉक्यूमेंट पूरी तरह से लोड हो जाए तब यह स्क्रिप्ट चलती है।
+      document.addEventListener("DOMContentLoaded", () => {
+        // सभी टैब बटन और कंटेंट सेक्शन को सेलेक्ट करें।
+        const tabButtons = document.querySelectorAll(".tab-button");
+        const contentSections = document.querySelectorAll(".content-section");
+        const modal = document.getElementById("details-modal"); // Updated ID
+        const mandiItemModal = document.getElementById("item-modal");
+        const toast = document.getElementById("toast");
+
+        // सभी डेटा
+        const schemesData = [
+          {
+            name: {
+              hi: "प्रधानमंत्री किसान सम्मान निधि योजना",
+              en: "PM Kisan Samman Nidhi Yojana",
+            },
+            description: {
+              hi: "इस योजना के तहत, छोटे और सीमांत किसानों को प्रति वर्ष ₹6,000 की वित्तीय सहायता मिलती है, जो तीन किस्तों में दी जाती है।",
+              en: "Under this scheme, small and marginal farmers get financial assistance of ₹6,000 per year, which is given in three installments.",
+            },
+            link: "https://pmkisan.gov.in/",
+          },
+          {
+            name: {
+              hi: "प्रधानमंत्री फसल बीमा योजना",
+              en: "PM Fasal Bima Yojana",
+            },
+            description: {
+              hi: "यह योजना प्राकृतिक आपदाओं से फसल को होने वाले नुकसान के लिए किसानों को बीमा कवरेज प्रदान करती है।",
+              en: "This scheme provides insurance coverage to farmers for crop losses due to natural calamities.",
+            },
+            link: "https://pmfby.gov.in/",
+          },
+          {
+            name: {
+              hi: "किसान क्रेडिट कार्ड (KCC)",
+              en: "Kisan Credit Card (KCC)",
+            },
+            description: {
+              hi: "यह योजना किसानों को कम ब्याज दरों पर ऋण प्रदान करती है ताकि वे अपनी खेती की ज़रूरतों को पूरा कर सकें।",
+              en: "This scheme provides loans to farmers at low interest rates to meet their farming needs.",
+            },
+            link: "https://www.india.gov.in/spotlight/kisan-credit-card-scheme",
+          },
+          {
+            name: {
+              hi: "परंपरागत कृषि विकास योजना",
+              en: "Paramparagat Krishi Vikas Yojana",
+            },
+            description: {
+              hi: "यह योजना जैविक खेती को बढ़ावा देती है और किसानों को जैविक उत्पादों के उत्पादन के लिए प्रोत्साहित करती है।",
+              en: "This scheme promotes organic farming and encourages farmers to produce organic products.",
+            },
+            link: "https://pgsindia-ncof.gov.in/pkvy.aspx",
+          },
+          {
+            name: {
+              hi: "राष्ट्रीय कृषि विकास योजना",
+              en: "Rashtriya Krishi Vikas Yojana",
+            },
+            description: {
+              hi: "यह योजना कृषि और उससे संबंधित क्षेत्रों में समग्र विकास सुनिश्चित करने के लिए राज्यों को सहायता प्रदान करती है।",
+              en: "This scheme provides assistance to states to ensure holistic development in agriculture and allied fields.",
+            },
+            link: "https://rkvy.nic.in/",
+          },
+          {
+            name: {
+              hi: "प्रधानमंत्री कृषि सिंचाई योजना",
+              en: "PM Krishi Sinchai Yojana",
+            },
+            description: {
+              hi: "इसका उद्देश्य 'हर खेत को पानी' सुनिश्चित करना और सिंचाई की दक्षता में सुधार करना है।",
+              en: "Its objective is to ensure 'water to every field' and to improve irrigation efficiency.",
+            },
+            link: "https://pmksy.gov.in/",
+          },
+        ];
+
+        const mandiRates = [
+          {
+            name: { hi: "गेहूं", en: "Wheat" },
+            type: "crop",
+            fallback_price: 2200,
+            unit: "quintal",
+            icon: "🌾",
+            commodity_id: 1,
+          },
+          {
+            name: { hi: "चावल", en: "Rice" },
+            type: "crop",
+            fallback_price: 3500,
+            unit: "quintal",
+            icon: "🍚",
+            commodity_id: 3,
+          },
+          {
+            name: { hi: "मक्का", en: "Maize" },
+            type: "crop",
+            fallback_price: 1950,
+            unit: "quintal",
+            icon: "🌽",
+            commodity_id: 4,
+          },
+          {
+            name: { hi: "चना", en: "Chickpea" },
+            type: "crop",
+            fallback_price: 5400,
+            unit: "quintal",
+            icon: "🌱",
+            commodity_id: 362,
+          }, // Bengal Gram(Gram)(Whole)
+        //   {
+        //     name: { hi: "टमाटर", en: "Tomato" },
+        //     type: "vegetable",
+        //     fallback_price: 200,
+        //     price: 200,
+        //     unit: "quintal",
+        //     icon: "🍅",
+        //     commodity_id: 78,
+        //   },
+        //   {
+        //     name: { hi: "प्याज", en: "Onion" },
+        //     type: "vegetable",
+        //     fallback_price: 150,
+        //     price: 150,
+        //     unit: "quintal",
+        //     icon: "🧅",
+        //     commodity_id: 23,
+        //   },
+        //   {
+        //     name: { hi: "आलू", en: "Potato" },
+        //     type: "vegetable",
+        //     fallback_price: 180,
+        //     price: 180,
+        //     unit: "quintal",
+        //     icon: "🥔",
+        //     commodity_id: 24,
+        //   },
+        //   {
+        //     name: { hi: "अदरक", en: "Ginger" },
+        //     type: "vegetable",
+        //     fallback_price: 450,
+        //     price: 450,
+        //     unit: "quintal",
+        //     icon: "🫚",
+        //     commodity_id: 27,
+        //   }, // Ginger(Dry)
+        //   {
+        //     name: { hi: "केला", en: "Banana" },
+        //     type: "fruit",
+        //     fallback_price: 50,
+        //     price: 50,
+        //     unit: "dozen",
+        //     icon: "🍌",
+        //     commodity_id: 19,
+        //   },
+        //   {
+        //     name: { hi: "सेब", en: "Apple" },
+        //     type: "fruit",
+        //     fallback_price: 150,
+        //     price: 150,
+        //     unit: "kg",
+        //     icon: "🍎",
+        //     commodity_id: 17,
+        //   },
+        //   {
+        //     name: { hi: "आम", en: "Mango" },
+        //     type: "fruit",
+        //     fallback_price: 80,
+        //     price: 80,
+        //     unit: "kg",
+        //     icon: "🥭",
+        //     commodity_id: 20,
+        //   },
+        //   {
+        //     name: { hi: "नींबू", en: "Lemon" },
+        //     type: "fruit",
+        //     fallback_price: 30,
+        //     price: 30,
+        //     unit: "kg",
+        //     icon: "🍋",
+        //     commodity_id: 310,
+        //   }, // Lime
+        //   {
+        //     name: { hi: "सरसों का तेल", en: "Mustard Oil" },
+        //     type: "other",
+        //     fallback_price: 140,
+        //     price: 140,
+        //     unit: "liter",
+        //     icon: "💧",
+        //     commodity_id: 324,
+        //   }, // Mustard (closest match)
+        //   {
+        //     name: { hi: "यूरिया", en: "Urea" },
+        //     type: "fertilizer",
+        //     fallback_price: 266,
+        //     price: 266,
+        //     unit: "bag",
+        //     icon: "🧪",
+        //     commodity_id: null,
+        //   }, // No match in data.json
+        //   {
+        //     name: { hi: "DAP", en: "DAP" },
+        //     type: "fertilizer",
+        //     fallback_price: 1350,
+        //     price: 1350,
+        //     unit: "bag",
+        //     icon: "🧪",
+        //     commodity_id: null,
+        //   }, // No match in data.json
+        //   {
+        //     name: { hi: "पोटेशियम", en: "Potassium" },
+        //     type: "fertilizer",
+        //     fallback_price: 1700,
+        //     price: 1700,
+        //     unit: "bag",
+        //     icon: "🧪",
+        //     commodity_id: null,
+        //   }, // No match in data.json
+        //   {
+        //     name: { hi: "नीम कोटेड यूरिया", en: "Neem Coated Urea" },
+        //     type: "fertilizer",
+        //     fallback_price: 280,
+        //     price: 280,
+        //     unit: "bag",
+        //     icon: "🧪",
+        //     commodity_id: null,
+        //   }, // No match in data.json
+        //   {
+        //     name: { hi: "नारियल", en: "Coconut" },
+        //     type: "fruit",
+        //     fallback_price: 30,
+        //     price: 30,
+        //     unit: "piece",
+        //     icon: "🥥",
+        //     commodity_id: 138,
+        //   },
+        //   {
+        //     name: { hi: "लहसुन", en: "Garlic" },
+        //     type: "vegetable",
+        //     fallback_price: 80,
+        //     price: 80,
+        //     unit: "kg",
+        //     icon: "🧄",
+        //     commodity_id: 25,
+        //   },
+        //   {
+        //     name: { hi: "धनिया", en: "Coriander" },
+        //     type: "spice",
+        //     fallback_price: 60,
+        //     price: 60,
+        //     unit: "kg",
+        //     icon: "🌿",
+        //     commodity_id: 43,
+        //   }, // Coriander(Leaves)
+        //   {
+        //     name: { hi: "हल्दी", en: "Turmeric" },
+        //     type: "spice",
+        //     fallback_price: 120,
+        //     price: 120,
+        //     unit: "kg",
+        //     icon: "🌼",
+        //     commodity_id: 39,
+        //   },
+        //   {
+        //     name: { hi: "जीरा", en: "Cumin" },
+        //     type: "spice",
+        //     fallback_price: 250,
+        //     price: 250,
+        //     unit: "kg",
+        //     icon: "🧂",
+        //     commodity_id: 42,
+        //   }, // Cummin Seed(Jeera)
+        ];
+
+        // Function to fetch prices from API
+        async function fetchPriceFromAPI(commodityId) {
+          // Helper to format date as YYYY-MM-DD
+          const formatDate = (date) => date.toISOString().split("T")[0];
+
+          // Date setup
+          const today = new Date();
+          const to_date = formatDate(today);
+
+          const from_date_obj = new Date();
+          from_date_obj.setDate(today.getDate() - 5);
+          const from_date = formatDate(from_date_obj);
+
+          const url = "/api/prices"; // Use proxy server endpoint
+
+          const body = {
+            commodity_id: commodityId,
+            state_id: 8,
+            district_id: [104],
+            market_id: [255, 3149],
+            from_date,
+            to_date,
+          };
+
+          try {
+            const response = await fetch(url, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(body),
+            });
+
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            // Ensure result.data exists and is non-empty
+            if (data.output.data && Array.isArray(data.output.data) && data.output.data.length > 0) {
+              const lastRecord = data.output.data[data.output.data.length - 1];
+              return parseFloat(lastRecord.modal_price) || null;
+            }
+
+            return null;
+          } catch (error) {
+            console.error(
+              `Error fetching price for commodity ${commodityId}:`,
+              error
+            );
+            return null;
+          }
+        }
+
+        // Function to update prices for all mandi rates
+        async function updateMandiPrices() {
+          // Process each item sequentially to avoid overwhelming the API
+          for (const item of mandiRates) {
+            if (item.commodity_id !== null) {
+              // Try to fetch price from API
+              const apiPrice = await fetchPriceFromAPI(item.commodity_id);
+
+              if (apiPrice !== null) {
+                item.price = apiPrice;
+              } else {
+                // Use fallback price if API call fails
+                item.price = item.fallback_price;
+              }
+            } else {
+              // Use fallback price when commodity_id is null
+              item.price = item.fallback_price;
+            }
+          }
+
+          // Re-render the mandi rates with updated prices
+          renderMandiRates();
+        }
+
+        const locations = [
+          { hi: "पंजाब", en: "Punjab" },
+          { hi: "हरियाणा", en: "Haryana" },
+          { hi: "उत्तर प्रदेश", en: "Uttar Pradesh" },
+          { hi: "महाराष्ट्र", en: "Maharashtra" },
+          { hi: "बिहार", en: "Bihar" },
+          { hi: "मध्य प्रदेश", en: "Madhya Pradesh" },
+          { hi: "राजस्थान", en: "Rajasthan" },
+          { hi: "गुजरात", en: "Gujarat" },
+          { hi: "कर्नाटक", en: "Karnataka" },
+        ];
+        const soilTypes = [
+          { hi: "रेतीली मिट्टी", en: "Sandy Soil" },
+          { hi: "दोमट मिट्टी", en: "Loamy Soil" },
+          { hi: "चिकनी मिट्टी", en: "Clayey Soil" },
+        ];
+        const seasons = [
+          { hi: "खरीफ (गर्मी)", en: "Kharif (Summer)" },
+          { hi: "रबी (सर्दी)", en: "Rabi (Winter)" },
+          { hi: "ज़ायद (वसंत)", en: "Zaid (Spring)" },
+        ];
+
+        // भाषा बदलने के लिए
+        const langSelector = document.getElementById("language-selector");
+        let currentLang = "hi";
+        const strings = {
+          hi: {
+            schemesHeader: "सरकारी योजनाएं",
+            mandiHeader: "मंडी के भाव",
+            adviceHeader: "फसल सलाह",
+            getAdviceBtn: "✨ सलाह पाएं ✨",
+            resetBtn: "रीसेट",
+            devName: "Shaurya Rathor,Sarakshi Nakra,Samaira Sharma,Ananya Singhal,Yahvi",
+            developerLabel: "Developer",
+            branchLabel: "Branch: Brij Vihar",
+            collegeLabel:
+              "School: Bal Bharati Public School, Brij Vihar",
+            demoLabel: "डेमो",
+            schemesNav: "योजनाएं",
+            mandiNav: "मंडी भाव",
+            adviceNav: "सलाह",
+            weatherNav: "मौसम",
+            weatherHeader: "मौसम का पूर्वानुमान",
+            getWeatherBtn: "पूर्वानुमान पाएं",
+            aboutNav: "About",
+            aboutHeader: "About",
+            selectLocation: "स्थान चुनें",
+            selectSoil: "मिट्टी का प्रकार चुनें",
+            selectSeason: "मौसम चुनें",
+            adviceHeading: "सलाह:",
+            modalLink: "अधिक जानें",
+            modalLinkAria:
+              "इस योजना के बारे में और जानने के लिए आधिकारिक वेबसाइट पर जाएं",
+            modalError: "कृपया सभी विकल्प चुनें।",
+            fetchingAdvice: "सलाह ली जा रही है...",
+            adviceFailed: "सलाह प्राप्त नहीं हो पाई। कृपया पुनः प्रयास करें।",
+            dateLabel: "दिनांक:",
+            closeBtn: "बंद करें",
+            pricePerBag: " / बैग",
+            pricePerQuintal: " / क्विंटल",
+            pricePerDoz: " / दर्जन",
+            pricePerKg: " / किलो",
+            pricePerLiter: " / लीटर",
+            pricePerPcs: " / पीस",
+            dataLoading: "डेटा लोड हो रहा है...",
+            dataEmpty: "कोई डेटा नहीं मिला।",
+            selectWeatherLocation: "स्थान चुनें",
+            newsHeader: "ताज़ा किसान समाचार",
+            getNewsBtn: "✨ समाचार प्राप्त करें ✨",
+            fetchingNews: "समाचार प्राप्त हो रहे हैं...",
+            newsFailed: "समाचार प्राप्त नहीं हो पाए। कृपया पुनः प्रयास करें।",
+          },
+          en: {
+            schemesHeader: "Government Schemes",
+            mandiHeader: "Market Rates",
+            adviceHeader: "Crop Advisory",
+            getAdviceBtn: "✨ Get Advice ✨",
+            resetBtn: "Reset",
+            devName: "Devansh Kumar",
+            developerLabel: "Developer",
+            branchLabel: "Branch: IIOT B2",
+            collegeLabel:
+              "College: University School of Automation and Robotics",
+            demoLabel: "Demo",
+            schemesNav: "Schemes",
+            mandiNav: "Mandi Rates",
+            adviceNav: "Advice",
+            weatherNav: "Weather",
+            weatherHeader: "Weather Forecast",
+            getWeatherBtn: "Get Forecast",
+            aboutNav: "About",
+            aboutHeader: "About",
+            selectLocation: "Select Location",
+            selectSoil: "Select Soil Type",
+            selectSeason: "Select Season",
+            adviceHeading: "Advisory:",
+            modalLink: "Learn More",
+            modalLinkAria:
+              "Visit the official website to learn more about this scheme",
+            modalError: "Please select all options.",
+            fetchingAdvice: "Fetching advice...",
+            adviceFailed: "Failed to fetch advice. Please try again.",
+            dateLabel: "Date:",
+            closeBtn: "Close",
+            pricePerBag: " / Bag",
+            pricePerQuintal: " / Quintal",
+            pricePerDoz: " / Dozen",
+            pricePerKg: " / Kg",
+            pricePerLiter: " / Liter",
+            pricePerPcs: " / Pc",
+            dataLoading: "Loading data...",
+            dataEmpty: "No data found.",
+            selectWeatherLocation: "Select Location",
+            newsHeader: "Latest Farming News",
+            getNewsBtn: "✨ Get News ✨",
+            fetchingNews: "Fetching news...",
+            newsFailed: "Failed to fetch news. Please try again.",
+          },
+        };
+
+        function updateContent() {
+          document.querySelectorAll("[data-i18n]").forEach((element) => {
+            const key = element.getAttribute("data-i18n");
+            if (strings[currentLang] && strings[currentLang][key]) {
+              element.textContent = strings[currentLang][key];
+            }
+          });
+          // Update select options
+          populateDropdowns();
+          populateWeatherDropdown();
+          renderSchemes();
+          renderMandiRates();
+        }
+
+        langSelector.addEventListener("change", (e) => {
+          currentLang = e.target.value;
+          updateContent();
+        });
+
+        // टैब स्विचिंग फ़ंक्शन
+        window.showTab = function (tabId) {
+          document.querySelectorAll(".content-section").forEach((el) => {
+            el.classList.remove("active");
+          });
+          document.querySelectorAll(".tab-button").forEach((btn) => {
+            btn.classList.remove("active");
+          });
+          document.getElementById(tabId).classList.add("active");
+          event.currentTarget.classList.add("active");
+        };
+
+        // टोस्ट दिखाने के लिए फ़ंक्शन
+        function showToast(msg) {
+          toast.textContent = msg;
+          toast.classList.remove("hidden");
+          setTimeout(() => {
+            toast.classList.add("hidden");
+          }, 3000);
+        }
+
+        // ड्रॉपडाउन भरने के लिए
+        function populateDropdowns() {
+          const locationSelect = document.getElementById("location-select");
+          const soilSelect = document.getElementById("soil-select");
+          const seasonSelect = document.getElementById("season-select");
+          locationSelect.innerHTML = `<option value="" disabled selected>${strings[currentLang].selectLocation}</option>`;
+          soilSelect.innerHTML = `<option value="" disabled selected>${strings[currentLang].selectSoil}</option>`;
+          seasonSelect.innerHTML = `<option value="" disabled selected>${strings[currentLang].selectSeason}</option>`;
+
+          locations.forEach((l) => {
+            const opt = document.createElement("option");
+            opt.value = l.en;
+            opt.textContent = l[currentLang];
+            locationSelect.appendChild(opt);
+          });
+          soilTypes.forEach((s) => {
+            const opt = document.createElement("option");
+            opt.value = s.en;
+            opt.textContent = s[currentLang];
+            soilSelect.appendChild(opt);
+          });
+          seasons.forEach((se) => {
+            const opt = document.createElement("option");
+            opt.value = se.en;
+            opt.textContent = se[currentLang];
+            seasonSelect.appendChild(opt);
+          });
+        }
+
+        function populateWeatherDropdown() {
+          const weatherLocationSelect = document.getElementById(
+            "weather-location-select"
+          );
+          weatherLocationSelect.innerHTML = `<option value="" disabled selected>${strings[currentLang].selectLocation}</option>`;
+          locations.forEach((l) => {
+            const opt = document.createElement("option");
+            opt.value = l.en;
+            opt.textContent = l[currentLang];
+            weatherLocationSelect.appendChild(opt);
+          });
+        }
+
+        // योजनाएं रेंडर करने के लिए
+        function renderSchemes() {
+          const schemesList = document.getElementById("schemes-list");
+          schemesList.innerHTML = "";
+          schemesData.forEach((scheme, index) => {
+            // Added index parameter
+            const card = document.createElement("div");
+            card.className =
+              "scheme-card bg-white rounded-xl shadow-md p-4 transition-all duration-300 transform hover:scale-105 cursor-pointer";
+            card.innerHTML = `
+                        <h3 class="text-xl font-semibold text-green-700 mb-2">${scheme.name[currentLang]}</h3>
+                        <p class="text-sm text-gray-600 mb-2">${scheme.description[currentLang]}</p>
+                        <a href="${scheme.link}" target="_blank" class="text-green-600 font-bold hover:underline" data-i18n="modalLink">${strings[currentLang].modalLink}</a>
+                    `;
+            schemesList.appendChild(card);
+          });
+        }
+
+        // मंडी भाव रेंडर करने के लिए
+        function renderMandiRates() {
+          const mandiList = document.getElementById("mandi-list");
+          mandiList.innerHTML = "";
+          mandiRates.forEach((item, index) => {
+            // Added index parameter
+            const card = document.createElement("div");
+            card.className =
+              "mandi-card bg-white rounded-xl shadow-md p-4 text-center transition-all duration-300 transform hover:scale-105 cursor-pointer";
+            card.innerHTML = `
+                        <div class="text-3xl mb-2">${item.icon}</div>
+                        <h3 class="text-lg font-semibold text-green-700">${
+                          item.name[currentLang]
+                        }</h3>
+                        ${item.price !== null && item.price !== undefined ? 
+                          `<p class="text-sm text-gray-500">${item.price} ₹${strings[currentLang][`pricePer${item.unit.charAt(0).toUpperCase() + item.unit.slice(1)}`] || ""}</p>` :
+                          `<div class="animate-pulse">
+                            <div class="h-4 bg-gray-200 rounded w-20 mx-auto"></div>
+                          </div>`
+                        }
+                    `;
+            card.onclick = () => showMandiItemModal(item);
+            mandiList.appendChild(card);
+          });
+        }
+
+        // मोडल दिखाने के लिए
+        window.showModal = function (scheme) {
+          document.getElementById("modal-title").textContent =
+            scheme.name[currentLang];
+          document.getElementById("modal-description").textContent =
+            scheme.description[currentLang];
+          document.getElementById("modal-link").href = scheme.link;
+          modal.classList.remove("hidden");
+          setTimeout(() => {
+            document
+              .getElementById("modal-content")
+              .classList.remove("scale-95", "opacity-0");
+          }, 10);
+        };
+
+        window.hideModal = function () {
+          document
+            .getElementById("modal-content")
+            .classList.add("scale-95", "opacity-0");
+          setTimeout(() => {
+            modal.classList.add("hidden");
+          }, 300);
+        };
+
+        window.showMandiItemModal = function (item) {
+          document.getElementById("item-modal-title").textContent =
+            item.name[currentLang];
+          document.getElementById("item-modal-date").textContent = `${
+            strings[currentLang].dateLabel
+          } ${new Date().toLocaleDateString()}`;
+
+          let unitText;
+          switch (item.unit) {
+            case "quintal":
+              unitText = strings[currentLang].pricePerQuintal;
+              break;
+            case "bag":
+              unitText = strings[currentLang].pricePerBag;
+              break;
+            case "kg":
+              unitText = strings[currentLang].pricePerKg;
+              break;
+            case "dozen":
+              unitText = strings[currentLang].pricePerDoz;
+              break;
+            case "liter":
+              unitText = strings[currentLang].pricePerLiter;
+              break;
+            case "piece":
+              unitText = strings[currentLang].pricePerPcs;
+              break;
+            default:
+              unitText = "";
+          }
+
+          document.getElementById(
+            "item-modal-price"
+          ).textContent = `${item.fallback_price} ₹${unitText}`;
+          mandiItemModal.classList.remove("hidden");
+        };
+
+        window.hideItemModal = function () {
+          mandiItemModal.classList.add("hidden");
+        };
+
+        // Gemini API call for dynamic advice
+        async function getAdvice() {
+          const location = document.getElementById("location-select").value;
+          const soil = document.getElementById("soil-select").value;
+          const season = document.getElementById("season-select").value;
+
+          if (!location || !soil || !season) {
+            showToast(strings[currentLang].modalError);
+            return;
+          }
+
+          const btn = document.getElementById("get-advice-btn");
+          const resultDiv = document.getElementById("advice-result");
+
+          btn.disabled = true;
+          btn.textContent = strings[currentLang].fetchingAdvice;
+          resultDiv.textContent = "";
+          resultDiv.classList.add("hidden");
+
+          const userQuery =
+            currentLang === "hi"
+              ? `मैं ${location} में ${soil} मिट्टी में ${season} मौसम के लिए खेती की सलाह चाहता हूँ। कृपया मुझे फसल, सिंचाई और पोषण प्रबंधन के बारे में विस्तृत सलाह दें।`
+              : `I want crop advisory for ${location} in ${soil} soil for the ${season} season. Please provide detailed advice on crop selection, irrigation, and nutrient management.`;
+
+          const systemPrompt =
+            currentLang === "hi"
+              ? "एक अनुभवी कृषि विशेषज्ञ के रूप में कार्य करें। किसानों को विशिष्ट, व्यावहारिक और वैज्ञानिक रूप से सटीक सलाह प्रदान करें। अपनी प्रतिक्रिया को स्पष्ट, संक्षिप्त और आसानी से समझने योग्य भाषा में लिखें, जो किसानों के लिए उपयुक्त हो।"
+              : "Act as a seasoned agricultural expert. Provide specific, practical, and scientifically accurate advice to farmers. Write your response in clear, concise, and easy-to-understand language suitable for a general audience of farmers. Avoid jargon and focus on actionable steps.";
+
+          try {
+            const apiUrl = "/api/gemini"; // Use proxy server endpoint
+
+            const payload = {
+              contents: [{ parts: [{ text: userQuery }] }],
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            const response = await fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+
+            if (!response.ok) {
+              throw new Error(
+                `API response was not ok: ${response.statusText}`
+              );
+            }
+
+            const result = await response.json();
+            const candidate = result.candidates?.[0];
+
+            if (candidate && candidate.content?.parts?.[0]?.text) {
+              const adviceText = candidate.content.parts[0].text;
+              resultDiv.innerHTML = `<h3 class="font-bold mb-2 text-green-700">${strings[currentLang].adviceHeading}</h3><p>${adviceText}</p>`;
+              resultDiv.classList.remove("hidden");
+            } else {
+              showToast(strings[currentLang].adviceFailed);
+            }
+          } catch (error) {
+            console.error("Error fetching advice:", error);
+            showToast(strings[currentLang].adviceFailed);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = strings[currentLang].getAdviceBtn;
+          }
+        }
+
+        // Gemini API call for weather forecast with grounding
+        async function getWeather() {
+          const location = document.getElementById(
+            "weather-location-select"
+          ).value;
+
+          if (!location) {
+            showToast(strings[currentLang].modalError);
+            return;
+          }
+
+          const btn = document.getElementById("get-weather-btn");
+          const resultDiv = document.getElementById("weather-result");
+
+          btn.disabled = true;
+          btn.textContent = strings[currentLang].dataLoading;
+          resultDiv.textContent = "";
+          resultDiv.classList.add("hidden");
+
+          const userQuery =
+            currentLang === "hi"
+              ? `मुझे ${location} के लिए आज के मौसम का पूर्वानुमान बताएं, जिसमें तापमान, वर्षा की संभावना, और हवा की गति शामिल हो।`
+              : `Provide today's weather forecast for ${location}, including temperature, chance of precipitation, and wind speed.`;
+
+          const systemPrompt =
+            currentLang === "hi"
+              ? "एक मौसम विज्ञानी के रूप में कार्य करें। गूगल सर्च का उपयोग करके नवीनतम मौसम का पूर्वानुमान प्राप्त करें। पूर्वानुमान को स्पष्ट और संक्षिप्त भाषा में प्रस्तुत करें।"
+              : "Act as a meteorologist. Use Google Search to get the latest weather forecast. Present the forecast in a clear and concise manner. Include temperature, precipitation chance, and wind speed. Add citations if available from the provided search results.";
+
+          try {
+            const apiUrl = "/api/gemini"; // Use proxy server endpoint
+
+            const payload = {
+              contents: [{ parts: [{ text: userQuery }] }],
+              tools: [{ google_search: {} }],
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            const response = await fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+
+            if (!response.ok) {
+              throw new Error(
+                `API response was not ok: ${response.statusText}`
+              );
+            }
+
+            const result = await response.json();
+            const candidate = result.candidates?.[0];
+
+            if (candidate && candidate.content?.parts?.[0]?.text) {
+              const weatherText = candidate.content.parts[0].text;
+              let citationsHtml = "";
+              const groundingMetadata = candidate.groundingMetadata;
+              if (
+                groundingMetadata &&
+                groundingMetadata.groundingAttributions
+              ) {
+                const sources = groundingMetadata.groundingAttributions
+                  .map((attribution) => ({
+                    uri: attribution.web?.uri,
+                    title: attribution.web?.title,
+                  }))
+                  .filter((source) => source.uri && source.title);
+
+                if (sources.length > 0) {
+                  citationsHtml = `<div class="mt-4 text-xs text-gray-500">
+                                    <strong>Citations:</strong>
+                                    ${sources
+                                      .map(
+                                        (s) =>
+                                          `<a href="${s.uri}" target="_blank" class="text-blue-500 hover:underline">${s.title}</a>`
+                                      )
+                                      .join(", ")}
+                                </div>`;
+                }
+              }
+              resultDiv.innerHTML = `<h3 class="font-bold mb-2 text-green-700">${strings[currentLang].weatherHeader}</h3><p>${weatherText}</p>${citationsHtml}`;
+              resultDiv.classList.remove("hidden");
+            } else {
+              showToast(strings[currentLang].dataEmpty);
+            }
+          } catch (error) {
+            console.error("Error fetching weather:", error);
+            showToast(strings[currentLang].dataEmpty);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = strings[currentLang].getWeatherBtn;
+          }
+        }
+
+        // Gemini API call for news with grounding
+        async function getNews() {
+          const btn = document.getElementById("get-news-btn");
+          const resultDiv = document.getElementById("news-result");
+
+          btn.disabled = true;
+          btn.textContent = strings[currentLang].fetchingNews;
+          resultDiv.textContent = "";
+          resultDiv.classList.add("hidden");
+
+          const userQuery =
+            currentLang === "hi"
+              ? "कृषि और किसानों से संबंधित 5 सबसे महत्वपूर्ण ताज़ा समाचारों का सारांश दें।"
+              : "Summarize the 5 most important latest news headlines related to agriculture and farmers.";
+
+          const systemPrompt =
+            currentLang === "hi"
+              ? "एक पत्रकार के रूप में कार्य करें। गूगल सर्च का उपयोग करके कृषि समाचारों को संक्षेप में प्रस्तुत करें। प्रत्येक समाचार को एक छोटे पैराग्राफ में बताएं और प्रासंगिक लिंक शामिल करें।"
+              : "Act as a journalist. Use Google Search to summarize agricultural news. Provide a short, easy-to-read summary for farmers. Include citations if available.";
+
+          try {
+            const apiKey = "gemini-2.5-pro";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${
+              gemini - 2.5 - pro
+            }`;
+
+            const payload = {
+              contents: [{ parts: [{ text: userQuery }] }],
+              tools: [{ google_search: {} }],
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            const response = await fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+
+            if (!response.ok) {
+              throw new Error(
+                `API response was not ok: ${response.statusText}`
+              );
+            }
+
+            const result = await response.json();
+            const candidate = result.candidates?.[0];
+
+            if (candidate && candidate.content?.parts?.[0]?.text) {
+              const newsText = candidate.content.parts[0].text;
+              resultDiv.innerHTML = `<h3 class="font-bold mb-2 text-yellow-900">${strings[currentLang].newsHeader}</h3><p>${newsText}</p>`;
+              resultDiv.classList.remove("hidden");
+            } else {
+              showToast(strings[currentLang].newsFailed);
+            }
+          } catch (error) {
+            console.error("Error fetching news:", error);
+            showToast(strings[currentLang].newsFailed);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = strings[currentLang].getNewsBtn;
+          }
+        }
+
+        // Event Listeners for the new buttons
+        document
+          .getElementById("get-advice-btn")
+          .addEventListener("click", getAdvice);
+        document.getElementById("reset-btn").addEventListener("click", () => {
+          document.getElementById("advice-result").innerHTML = "";
+          document.getElementById("advice-result").classList.add("hidden");
+          document.getElementById("location-select").selectedIndex = 0;
+          document.getElementById("soil-select").selectedIndex = 0;
+          document.getElementById("season-select").selectedIndex = 0;
+        });
+        document
+          .getElementById("get-weather-btn")
+          .addEventListener("click", getWeather);
+        document
+          .getElementById("reset-weather-btn")
+          .addEventListener("click", () => {
+            document.getElementById("weather-result").innerHTML = "";
+            document.getElementById("weather-result").classList.add("hidden");
+            document.getElementById(
+              "weather-location-select"
+            ).selectedIndex = 0;
+          });
+        document
+          .getElementById("get-news-btn")
+          .addEventListener("click", getNews);
+
+        // Initial content render
+        updateContent();
+
+        // Fetch and update prices from API
+        updateMandiPrices();
+      });
+    </script>
+  </body>
+</html>
